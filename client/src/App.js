@@ -65,15 +65,15 @@ toastRef.current = { success, error, info };
 
     newSocket.on('waitingForMatch', () => {
       setState('waiting');
-      info('Looking for a stranger...');
+      toastRef.current.info('Looking for a stranger...');
     });
 
     newSocket.on('alreadyWaiting', () => {
-      info('Already searching...');
+      toastRef.current.info('Already searching...');
     });
 
     newSocket.on('alreadyInChat', ({ chatId }) => {
-      info('Already in a chat');
+      toastRef.current.info('Already in a chat');
     });
 
     newSocket.on('matchFound', (data) => {
@@ -84,7 +84,7 @@ toastRef.current = { success, error, info };
         messages: []
       });
       setState('chatting');
-      success(`Connected with ${data.partner.username}`);
+      toastRef.current.success(`Connected with ${data.partner.username}`);
     });
 
     newSocket.on('newMessage', ({ message }) => {
@@ -128,12 +128,12 @@ toastRef.current = { success, error, info };
     newSocket.on('partnerLeft', ({ chatId }) => {
       setChatData(null);
       setState('landing');
-      info('Stranger disconnected. You can find a new one.');
+      toastRef.current.info('Stranger disconnected. You can find a new one.');
     });
 
     newSocket.on('waitingCancelled', () => {
       setState('landing');
-      info('Search cancelled');
+      toastRef.current.info('Search cancelled');
     });
 
     setSocket(newSocket);
