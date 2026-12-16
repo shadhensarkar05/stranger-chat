@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { io } from 'socket.io-client';
 import { Loader2 } from 'lucide-react';
 import ChatInterface from './components/ChatInterface';
@@ -20,6 +20,13 @@ function AppContent() {
   const [partnerTyping, setPartnerTyping] = useState(false);
   const { success, error, info } = useToast();
 
+  // Keep the latest state and toast functions without reconnecting socket
+const stateRef = useRef(state);
+stateRef.current = state;
+
+const toastRef = useRef({ success, error, info });
+toastRef.current = { success, error, info };
+
   // Initialize socket connection
   useEffect(() => {
     const newSocket = io(SOCKET_URL, {
@@ -31,20 +38,20 @@ function AppContent() {
 
     newSocket.on('connect', () => {
       console.log('Connected to server');
-      success('Connected');
+      toastRef.current.success('Connected');
     });
 
     newSocket.on('disconnect', (reason) => {
       console.log('Disconnected:', reason);
-      info('Disconnected. Reconnecting...');
-      if (state === 'chatting') {
+      toastRef.current.info('Disconnected. Reconnecting...');
+      if (stateRef.current === 'chatting') {
         setState('disconnected');
       }
     });
 
-    newSocket.on('connect_error', (error) => {
-      console.error('Connection error:', error);
-      error('Connection failed. Retrying...');
+   newSocket.on('connect_error', (err) => {
+    console.error('Connection error:', err);
+    toastRef.current.error('Connection failed. Retrying...');
     });
 
     newSocket.on('init', (data) => {
@@ -134,7 +141,7 @@ function AppContent() {
     return () => {
       newSocket.close();
     };
-  }, [state, success, error, info]);
+  }, []);
 
   const findMatch = useCallback(() => {
     if (socket) {
