@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, Shield, Sparkles, Copy, X } from 'lucide-react';
+import { Users, Shield, Copy, X } from 'lucide-react';
 
 function Header({
   user,
@@ -32,12 +32,11 @@ function Header({
 
   return (
     <header className="relative z-20 card border-b border-[var(--border-primary)] backdrop-blur-xl">
-      <div className="container mx-auto px-4 py-4">
+      <div className="max-w-[1100px] mx-auto px-4 py-4">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           {/* Logo */}
           <div className="flex items-center gap-3 animate-slideDown">
             <div className="w-10 h-10 rounded-xl bg-[var(--accent-blue)] flex-center relative overflow-hidden">
-              <span className="text-white font-bold text-lg z-10">S</span>
               <div className="absolute inset-0 bg-[var(--accent-blue)] animate-ping opacity-20" />
             </div>
             <div>
@@ -109,15 +108,6 @@ function Header({
               </button>
             )}
 
-            {state === 'landing' && (
-              <button
-                onClick={onFindMatch}
-                className="btn-primary px-6 py-2.5"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>Find Stranger</span>
-              </button>
-            )}
           </div>
         </div>
 

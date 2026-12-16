@@ -1,11 +1,11 @@
 import React from 'react';
-import { ArrowRight, Sparkles, Shield, Lock } from 'lucide-react';
+import { Shield } from 'lucide-react';
 
 function LandingPage({ onFindMatch, onlineCount }) {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-4 min-h-screen bg-[var(--bg-primary)]">
+    <div className="max-w-[580px] mx-auto w-full px-8 py-8 min-h-screen bg-[var(--bg-primary)]">
       {/* Main Card matching Image 1 */}
-      <div className="card max-w-lg w-full p-8 shadow-xl animate-fadeIn relative">
+      <div className="card w-full p-8 shadow-xl animate-fadeIn relative">
         {/* Logo / Circles */}
         <div className="flex items-center gap-2 mb-6">
           <div className="w-8 h-8 rounded-full bg-[var(--accent-blue)] opacity-80" />
@@ -31,19 +31,12 @@ function LandingPage({ onFindMatch, onlineCount }) {
         </div>
 
         {/* Start Chatting Button */}
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex justify-center mb-6">
           <button
             onClick={onFindMatch}
-            className="btn-primary flex-1 py-4 text-lg font-semibold flex items-center justify-center gap-2 shadow-lg shadow-[var(--accent-blue)]/20"
+            className="btn-primary px-8 py-4 text-lg font-semibold shadow-lg shadow-[var(--accent-blue)]/20"
           >
-            <span>Start chatting</span>
-          </button>
-          <button
-            onClick={onFindMatch}
-            className="w-14 h-14 rounded-xl bg-[var(--accent-blue)] text-white flex items-center justify-center hover:bg-[var(--accent-blue-hover)] transition-colors shadow-lg shadow-[var(--accent-blue)]/20 flex-shrink-0"
-            aria-label="Start chatting"
-          >
-            <ArrowRight className="w-6 h-6" />
+            Start chatting
           </button>
         </div>
 
@@ -56,14 +49,14 @@ function LandingPage({ onFindMatch, onlineCount }) {
         </div>
 
         {/* Feature ticks */}
-        <div className="grid grid-cols-2 gap-3 text-xs text-[var(--fg-secondary)] mb-6 font-medium">
+        <div className="flex flex-wrap justify-center gap-3 text-xs text-[var(--fg-secondary)] mb-6 font-medium">
           <div className="flex items-center gap-1.5">
             <span className="text-[var(--accent-blue)] font-bold">✓</span> No signup, no profile
           </div>
           <div className="flex items-center gap-1.5">
             <span className="text-[var(--accent-blue)] font-bold">✓</span> Chats are temporary
           </div>
-          <div className="col-span-2 flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5">
             <span className="text-[var(--accent-blue)] font-bold">✓</span> Deleted when you leave
           </div>
         </div>

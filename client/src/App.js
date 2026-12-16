@@ -198,7 +198,7 @@ toastRef.current = { success, error, info };
   );
 
   return (
-    <div className="min-h-screen relative">
+    <div className="min-h-screen relative page-wrapper">
       {backgroundEffects}
 
       <Header

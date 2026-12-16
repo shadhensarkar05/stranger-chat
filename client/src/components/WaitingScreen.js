@@ -90,46 +90,48 @@ function WaitingScreen({ onCancel, onlineCount }) {
 
   if (isSearching) {
     return (
-      <div className="flex-1 flex flex-col relative min-h-screen bg-[var(--bg-primary)]">
-        <canvas
-          ref={canvasRef}
-          className="absolute inset-0 w-full h-full pointer-events-none"
-          style={{ zIndex: 0 }}
-        />
-        <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-8">
-          <div className="relative mb-8 animate-fadeIn">
-            <div className="search-circles">
-              <div className="search-circle search-circle-1" />
-              <div className="search-circle search-circle-2" />
-              <div className="search-circle search-circle-3" />
+      <div className="max-w-[600px] mx-auto w-full px-8 py-8 min-h-screen bg-[var(--bg-primary)]">
+        <div className="relative min-h-[60vh] flex flex-col items-center justify-center">
+          <canvas
+            ref={canvasRef}
+            className="absolute inset-0 w-full h-full pointer-events-none"
+            style={{ zIndex: 0 }}
+          />
+          <div className="relative z-10 flex flex-col items-center justify-center p-8 w-full">
+            <div className="relative mb-8 animate-fadeIn">
+              <div className="search-circles">
+                <div className="search-circle search-circle-1" />
+                <div className="search-circle search-circle-2" />
+                <div className="search-circle search-circle-3" />
+              </div>
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-[var(--accent-blue-light)] flex items-center justify-center animate-pulse">
+                <Search className="w-10 h-10 text-[var(--accent-blue)]" />
+              </div>
             </div>
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-[var(--accent-blue-light)] flex items-center justify-center animate-pulse">
-              <Search className="w-10 h-10 text-[var(--accent-blue)]" />
+
+            <div className="text-center mb-8 animate-slideUp">
+              <h2 className="text-2xl md:text-3xl font-bold text-[var(--fg-primary)] mb-3">Finding someone...</h2>
+              <p className="text-lg text-[var(--fg-secondary)] max-w-md mx-auto">
+                Connecting you with a stranger around the world...
+              </p>
             </div>
-          </div>
 
-          <div className="text-center mb-8 animate-slideUp">
-            <h2 className="text-2xl md:text-3xl font-bold text-[var(--fg-primary)] mb-3">Finding someone...</h2>
-            <p className="text-lg text-[var(--fg-secondary)] max-w-md mx-auto">
-              Connecting you with a stranger around the world...
-            </p>
+            <button
+              onClick={onCancel}
+              className="btn-outline px-8 py-2.5 animate-slideUp w-full max-w-xs"
+            >
+              <X className="w-5 h-5 mr-2 inline" />
+              <span>Cancel Search</span>
+            </button>
           </div>
-
-          <button
-            onClick={onCancel}
-            className="btn-outline px-8 py-2.5 animate-slideUp w-full max-w-xs"
-          >
-            <X className="w-5 h-5 mr-2 inline" />
-            <span>Cancel Search</span>
-          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-4 min-h-screen bg-[var(--bg-primary)]">
-      <div className="card max-w-xl w-full p-6 md:p-8 shadow-xl animate-fadeIn">
+    <div className="max-w-[600px] mx-auto w-full px-8 py-8 min-h-screen bg-[var(--bg-primary)]">
+      <div className="card p-6 md:p-8 shadow-xl bg-[var(--bg-card)] border border-[var(--border-primary)] animate-fadeIn">
         {/* Back header */}
         <div className="flex items-center gap-3 mb-6">
           <button
@@ -142,14 +144,12 @@ function WaitingScreen({ onCancel, onlineCount }) {
           <h1 className="text-2xl font-bold text-[var(--fg-primary)]">Before you start</h1>
         </div>
 
-        {/* Rules Grid */}
-        <div className="space-y-3 mb-6">
+        {/* Rules List */}
+        <div className="space-y-2 mb-6">
           {rules.map((rule, idx) => (
-            <div key={idx} className="flex items-start gap-3 p-3 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-primary)]">
-              <span className="px-2 py-0.5 rounded text-xs font-bold bg-[var(--accent-blue-light)] text-[var(--accent-blue)] flex-shrink-0 mt-0.5">
-                {rule.tag}
-              </span>
-              <p className="text-sm text-[var(--fg-secondary)]">{rule.text}</p>
+            <div key={idx} className="flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-primary)]">
+              <span className="badge badge-searching flex-shrink-0 px-2.5 py-1">{rule.tag}</span>
+              <p className="text-sm text-[var(--fg-secondary)] flex-1">{rule.text}</p>
             </div>
           ))}
         </div>
