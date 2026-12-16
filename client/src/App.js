@@ -225,19 +225,20 @@ toastRef.current = { success, error, info };
             partnerTyping={partnerTyping}
             seenMessages={seenMessages}
             onLeave={leaveChat}
+            onlineCount={onlineCount}
           />
         )}
         {state === 'disconnected' && (
           <div className="flex-1 flex-center p-4 animate-fadeIn">
-            <div className="glass-strong p-8 rounded-2xl text-center max-w-md mx-4 card-hover">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-red-500 to-orange-500 flex-center">
-                <Loader2 className="w-8 h-8 text-white animate-spin" />
+            <div className="card p-8 rounded-2xl text-center max-w-md mx-4 card-hover">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[var(--accent-blue-light)] flex-center">
+                <Loader2 className="w-8 h-8 text-[var(--accent-blue)] animate-spin" />
               </div>
               <h2 className="text-2xl font-bold mb-2">Reconnecting...</h2>
-              <p className="text-slate-400 mb-6">Connection lost. Attempting to reconnect automatically.</p>
+              <p className="text-[var(--fg-muted)] mb-6">Connection lost. Attempting to reconnect automatically.</p>
               <button
                 onClick={() => window.location.reload()}
-                className="btn btn-primary"
+                className="btn-primary"
               >
                 Refresh Page
               </button>

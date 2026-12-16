@@ -50,28 +50,28 @@ function ToastItem({ toast, onRemove }) {
   const getIcon = () => {
     switch (toast.type) {
       case 'success':
-        return <CheckCircle className="w-5 h-5 text-green-400" />;
+        return <CheckCircle className="w-5 h-5 text-[var(--success-green)]" />;
       case 'error':
         return <AlertCircle className="w-5 h-5 text-red-400" />;
       case 'loading':
-        return <Loader2 className="w-5 h-5 text-cyan-400 animate-spin" />;
+        return <Loader2 className="w-5 h-5 text-[var(--accent-blue)] animate-spin" />;
       case 'info':
       default:
-        return <Info className="w-5 h-5 text-cyan-400" />;
+        return <Info className="w-5 h-5 text-[var(--accent-blue)]" />;
     }
   };
 
   const getBgClass = () => {
     switch (toast.type) {
       case 'success':
-        return 'bg-green-500/10 border-green-500/20';
+        return 'bg-[var(--success-green)]/10 border-[var(--success-green)]/20';
       case 'error':
         return 'bg-red-500/10 border-red-500/20';
       case 'loading':
-        return 'bg-cyan-500/10 border-cyan-500/20';
+        return 'bg-[var(--accent-blue-light)] border-[var(--accent-blue)]/20';
       case 'info':
       default:
-        return 'bg-cyan-500/10 border-cyan-500/20';
+        return 'bg-[var(--accent-blue-light)] border-[var(--accent-blue)]/20';
     }
   };
 

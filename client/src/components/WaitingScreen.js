@@ -1,13 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Users, Sparkles, X, Radio, Wifi, Search } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { ArrowLeft, Check, Search, X } from 'lucide-react';
 
 function WaitingScreen({ onCancel, onlineCount }) {
+  const [agreed, setAgreed] = useState(true);
+  const [region, setRegion] = useState('worldwide');
+  const [isSearching, setIsSearching] = useState(false);
+
   const canvasRef = useRef(null);
   const animationRef = useRef(null);
   const particlesRef = useRef([]);
 
-  // Initialize particles
+  // Initialize particles for searching state
   useEffect(() => {
+    if (!isSearching) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -21,15 +26,14 @@ function WaitingScreen({ onCancel, onlineCount }) {
     resize();
     window.addEventListener('resize', resize);
 
-    // Create particles with emerald/coral colors
-    particlesRef.current = Array.from({ length: 50 }, () => ({
+    particlesRef.current = Array.from({ length: 40 }, () => ({
       x: Math.random() * canvas.offsetWidth,
       y: Math.random() * canvas.offsetHeight,
-      vx: (Math.random() - 0.5) * 0.5,
-      vy: (Math.random() - 0.5) * 0.5,
-      radius: Math.random() * 2 + 1,
-      opacity: Math.random() * 0.5 + 0.1,
-      color: Math.random() > 0.5 ? 'rgba(16, 185, 129, ' : 'rgba(251, 113, 133, '
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      radius: Math.random() * 1.5 + 0.5,
+      opacity: Math.random() * 0.3 + 0.05,
+      color: 'rgba(37, 99, 235, '
     }));
 
     const animate = () => {
@@ -39,28 +43,25 @@ function WaitingScreen({ onCancel, onlineCount }) {
         p.x += p.vx;
         p.y += p.vy;
 
-        // Wrap around
         if (p.x < 0) p.x = canvas.offsetWidth;
         if (p.x > canvas.offsetWidth) p.x = 0;
         if (p.y < 0) p.y = canvas.offsetHeight;
         if (p.y > canvas.offsetHeight) p.y = 0;
 
-        // Draw particle
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fillStyle = p.color + p.opacity + ')';
         ctx.fill();
 
-        // Draw connections
         particlesRef.current.forEach(p2 => {
           const dx = p.x - p2.x;
           const dy = p.y - p2.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 120) {
+          if (dist < 100) {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(16, 185, 129, ${0.1 * (1 - dist / 120)})`;
+            ctx.strokeStyle = `rgba(37, 99, 235, ${0.05 * (1 - dist / 100)})`;
             ctx.lineWidth = 0.5;
             ctx.stroke();
           }
@@ -76,184 +77,142 @@ function WaitingScreen({ onCancel, onlineCount }) {
       cancelAnimationFrame(animationRef.current);
       window.removeEventListener('resize', resize);
     };
-  }, []);
+  }, [isSearching]);
 
-  const searchingMessages = [
-    'Finding someone interesting...',
-    'Looking for a match...',
-    'Connecting you with a stranger...',
-    'Almost there...',
-    'Someone is waiting to meet you...'
+  const rules = [
+    { tag: 'AGE 18', text: 'You must be 18 or older. If you are younger, please leave.' },
+    { tag: 'RESPECT', text: 'No harassment, threats, bullying or hate.' },
+    { tag: 'CLEAN', text: 'No sexual content. Do not send or ask for it.' },
+    { tag: 'PRIVATE', text: 'No phone numbers, social media, addresses or links.' },
+    { tag: 'NO SPAM', text: 'No ads, scams or selling. Nothing illegal.' },
+    { tag: 'REPORT', text: 'Report rule breakers. We review and ban them.' }
   ];
 
-  const [messageIndex, setMessageIndex] = useState(0);
+  if (isSearching) {
+    return (
+      <div className="flex-1 flex flex-col relative min-h-screen bg-[var(--bg-primary)]">
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 w-full h-full pointer-events-none"
+          style={{ zIndex: 0 }}
+        />
+        <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-8">
+          <div className="relative mb-8 animate-fadeIn">
+            <div className="search-circles">
+              <div className="search-circle search-circle-1" />
+              <div className="search-circle search-circle-2" />
+              <div className="search-circle search-circle-3" />
+            </div>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-[var(--accent-blue-light)] flex items-center justify-center animate-pulse">
+              <Search className="w-10 h-10 text-[var(--accent-blue)]" />
+            </div>
+          </div>
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setMessageIndex(prev => (prev + 1) % searchingMessages.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [searchingMessages.length]);
+          <div className="text-center mb-8 animate-slideUp">
+            <h2 className="text-2xl md:text-3xl font-bold text-[var(--fg-primary)] mb-3">Finding someone...</h2>
+            <p className="text-lg text-[var(--fg-secondary)] max-w-md mx-auto">
+              Connecting you with a stranger around the world...
+            </p>
+          </div>
+
+          <button
+            onClick={onCancel}
+            className="btn-outline px-8 py-2.5 animate-slideUp w-full max-w-xs"
+          >
+            <X className="w-5 h-5 mr-2 inline" />
+            <span>Cancel Search</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex-1 flex flex-col relative">
-      {/* Canvas background */}
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        style={{ zIndex: 0 }}
-      />
-
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-8">
-        {/* Central animation - using search-circles from CSS */}
-        <div className="relative mb-12 animate-fadeIn">
-          <div className="search-circles">
-            <div className="circle circle-1" />
-            <div className="circle circle-2" />
-            <div className="circle circle-3" />
-          </div>
-
-          {/* Center search icon */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full bg-gradient-to-br from-emerald-500 to-coral-500 flex-center animate-pulse-slow shadow-lg shadow-emerald-500/30">
-            <Search className="w-12 h-12 text-white" />
-          </div>
+    <div className="flex-1 flex flex-col items-center justify-center p-4 min-h-screen bg-[var(--bg-primary)]">
+      <div className="card max-w-xl w-full p-6 md:p-8 shadow-xl animate-fadeIn">
+        {/* Back header */}
+        <div className="flex items-center gap-3 mb-6">
+          <button
+            onClick={onCancel}
+            className="p-2 rounded-xl bg-[var(--bg-secondary)] hover:bg-[var(--border-primary)] text-[var(--fg-secondary)] transition-colors"
+            aria-label="Go back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <h1 className="text-2xl font-bold text-[var(--fg-primary)]">Before you start</h1>
         </div>
 
-        {/* Floating icons around */}
-        <div className="absolute inset-0 w-48 h-48 flex-center pointer-events-none -z-10">
-          {[
-            { icon: Users, angle: 0, color: 'emerald' },
-            { icon: Sparkles, angle: 90, color: 'coral' },
-            { icon: Wifi, angle: 180, color: 'emerald' },
-            { icon: Radio, angle: 270, color: 'coral' }
-          ].map((item, i) => (
-            <div
-              key={i}
-              className="absolute w-10 h-10 rounded-xl glass flex-center animate-float-icon"
-              style={{
-                transform: `rotate(${item.angle}deg) translateX(120px) rotate(${-item.angle}deg)`,
-                animationDelay: `${i * 0.5}s`,
-                borderColor: item.color === 'emerald' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(251, 113, 133, 0.3)'
-              }}
-            >
-              <item.icon className={`w-5 h-5 text-${item.color === 'emerald' ? 'emerald' : 'rose'}-400`} />
+        {/* Rules Grid */}
+        <div className="space-y-3 mb-6">
+          {rules.map((rule, idx) => (
+            <div key={idx} className="flex items-start gap-3 p-3 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-primary)]">
+              <span className="px-2 py-0.5 rounded text-xs font-bold bg-[var(--accent-blue-light)] text-[var(--accent-blue)] flex-shrink-0 mt-0.5">
+                {rule.tag}
+              </span>
+              <p className="text-sm text-[var(--fg-secondary)]">{rule.text}</p>
             </div>
           ))}
         </div>
 
-        {/* Status text */}
-        <div className="text-center mb-8 animate-slideUp" style={{ animationDelay: '0.1s' }}>
-          <h2 className="text-3xl md:text-4xl font-bold gradient-text-emerald mb-4">Searching for a Stranger</h2>
-          <p className="text-lg text-slate-300 max-w-md mx-auto" id="searching-message">
-            {searchingMessages[messageIndex]}
-          </p>
-        </div>
+        <p className="text-xs text-[var(--fg-muted)] mb-6">
+          Chats are deleted when they end. Reported chats are saved so we can review them.
+        </p>
 
-        {/* Online count */}
-        <div className="flex items-center gap-4 mb-12 animate-slideUp" style={{ animationDelay: '0.2s' }}>
-          <div className="glass px-6 py-3 rounded-full flex items-center gap-3">
-            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            <span className="font-mono text-xl font-bold gradient-text-emerald">{onlineCount.toLocaleString()}</span>
-            <span className="text-slate-400">people online</span>
+        {/* Region selection */}
+        <div className="mb-6">
+          <label className="block text-sm font-semibold text-[var(--fg-primary)] mb-2">Who do you want to meet?</label>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setRegion('worldwide')}
+              className={`p-3 rounded-xl border text-sm font-medium flex items-center justify-center gap-2 transition-all ${
+                region === 'worldwide'
+                  ? 'border-[var(--accent-blue)] bg-[var(--accent-blue-light)] text-[var(--accent-blue)]'
+                  : 'border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--fg-secondary)] hover:bg-[var(--bg-secondary)]'
+              }`}
+            >
+              <span>🌍 Worldwide</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setRegion('bd')}
+              className={`p-3 rounded-xl border text-sm font-medium flex items-center justify-center gap-2 transition-all ${
+                region === 'bd'
+                  ? 'border-[var(--accent-blue)] bg-[var(--accent-blue-light)] text-[var(--accent-blue)]'
+                  : 'border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--fg-secondary)] hover:bg-[var(--bg-secondary)]'
+              }`}
+            >
+              <span>🇧🇩 Only Bangladesh</span>
+            </button>
           </div>
         </div>
 
-        {/* Progress steps */}
-        <div className="flex items-center justify-center gap-4 md:gap-8 mb-12 animate-slideUp" style={{ animationDelay: '0.3s' }}>
-          <StepIndicator step={1} label="Searching" active />
-          <div className="hidden md:block w-20 h-px bg-gradient-to-r from-transparent via-emerald-500/30 to-transparent" />
-          <StepIndicator step={2} label="Matching" />
-          <div className="hidden md:block w-20 h-px bg-gradient-to-r from-transparent via-emerald-500/30 to-transparent" />
-          <StepIndicator step={3} label="Connected" />
+        {/* Checkbox agreement */}
+        <div className="flex items-start gap-3 mb-8 cursor-pointer" onClick={() => setAgreed(!agreed)}>
+          <div className={`w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${
+            agreed ? 'bg-[var(--accent-blue)] border-[var(--accent-blue)] text-white' : 'border-[var(--border-primary)] bg-[var(--bg-card)]'
+          }`}>
+            {agreed && <Check className="w-3.5 h-3.5" />}
+          </div>
+          <span className="text-xs md:text-sm text-[var(--fg-secondary)] select-none">
+            I am 18 or older and agree to the rules, <span className="text-[var(--accent-blue)] underline">Terms</span> and <span className="text-[var(--accent-blue)] underline">Privacy Policy</span>.
+          </span>
         </div>
 
-        {/* Cancel button */}
+        {/* Start Chatting Button */}
         <button
-          onClick={onCancel}
-          className="btn-outline px-8 py-3 animate-slideUp w-full max-w-xs"
-          style={{ animationDelay: '0.4s' }}
+          onClick={() => {
+            if (agreed) {
+              setIsSearching(true);
+              onCancel();
+            }
+          }}
+          disabled={!agreed}
+          className="btn-primary py-4 text-lg font-semibold flex items-center justify-center gap-2 w-full shadow-lg shadow-[var(--accent-blue)]/20"
         >
-          <X className="w-5 h-5 mr-2" />
-          <span>Cancel Search</span>
+          <span>Start chatting</span>
         </button>
-
-        {/* Tips */}
-        <div className="mt-16 w-full max-w-md animate-fadeIn" style={{ animationDelay: '0.6s' }}>
-          <div className="glass p-6 rounded-2xl">
-            <p className="text-sm text-slate-400 text-center mb-4">Tips for great conversations</p>
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <TipItem icon="💬" text="Be respectful & kind" />
-              <TipItem icon="🌍" text="Embrace different views" />
-              <TipItem icon="🔒" text="Stay anonymous" />
-              <TipItem icon="⚡" text="Keep it spontaneous" />
-            </div>
-          </div>
-        </div>
       </div>
-
-      <style jsx global>{`
-        @keyframes spin-slow {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        @keyframes spin-reverse {
-          from { transform: rotate(360deg); }
-          to { transform: rotate(0deg); }
-        }
-        @keyframes ping-ring {
-          0% { transform: scale(1); opacity: 0.5; }
-          100% { transform: scale(1.5); opacity: 0; }
-        }
-        @keyframes pulse-slow {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
-          50% { box-shadow: 0 0 0 20px rgba(16, 185, 129, 0); }
-        }
-        @keyframes float-icon {
-          0%, 100% { transform: rotate(var(--angle)) translateX(100px) rotate(calc(var(--angle) * -1)) translateY(0); }
-          50% { transform: rotate(var(--angle)) translateX(100px) rotate(calc(var(--angle) * -1)) translateY(-15px); }
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        @keyframes slideUp {
-          from { opacity: 0; transform: translateY(20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-spin-slow { animation: spin-slow 20s linear infinite; }
-        .animate-spin-reverse { animation: spin-reverse 30s linear infinite; }
-        .animate-ping-ring { animation: ping-ring 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
-        .animate-pulse-slow { animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-        .animate-float-icon { animation: float-icon 4s ease-in-out infinite; }
-        .animate-fadeIn { animation: fadeIn 0.3s ease-out forwards; }
-        .animate-slideUp { animation: slideUp 0.4s ease-out forwards; }
-      `}</style>
-    </div>
-  );
-}
-
-function StepIndicator({ step, label, active }) {
-  return (
-    <div className="flex flex-col items-center gap-2 relative">
-      <div className={`w-12 h-12 rounded-full flex-center text-sm font-bold transition-all duration-500 ${
-        active
-          ? 'bg-gradient-to-br from-emerald-500 to-emerald-600 text-bg-primary shadow-lg shadow-emerald-500/30 animate-pulse-ring'
-          : 'bg-bg-accent border border-border-primary text-fg-muted'
-      }`}>
-        {step}
-      </div>
-      <span className={`text-sm font-medium ${active ? 'gradient-text-emerald' : 'text-fg-muted'}`}>
-        {label}
-      </span>
-    </div>
-  );
-}
-
-function TipItem({ icon, text }) {
-  return (
-    <div className="flex items-center gap-2 p-2 rounded-lg hover:bg-bg-accent transition-colors">
-      <span>{icon}</span>
-      <span className="text-fg-secondary">{text}</span>
     </div>
   );
 }
