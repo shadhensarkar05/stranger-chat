@@ -3,10 +3,7 @@
   "configurations": [
     {
       "name": "stranger-chat-client",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["start"],
-      "port": 3003,
-      "cwd": "C:\\Users\\Shadhen\\AppData\\Local\\Claude-3p\\scratch-workspaces\\1edcb7ea-653f-4dee-a309-1b9bad19c846\\00000000-0000-4000-8000-000000000001\\scratch-2026-12-16-cdf351\\stranger-chat\\client"
+      "url": "http://localhost:3000"
     }
   ]
 }
